@@ -4,8 +4,10 @@ import jwt from "jsonwebtoken";
 import { v4 as uuid } from "uuid";
 import { v2 as cloudinary } from "cloudinary";
 import { getBase64, useSockets } from "../lib/helper.js";
+import { CHATTU_TOKEN } from "../constants/config.js";
 
-const isProduction = process.env.NODE_ENV === "production" ||
+const isProduction =
+  process.env.NODE_ENV === "production" ||
   process.env.NODE_ENV === "PRODUCTION";
 
 const cookieOptions = {
@@ -36,7 +38,7 @@ const sendToken = (res, user, code, message) => {
 
   return res
     .status(code)
-    .cookie("chattu-token", token, cookieOptions)
+    .cookie(CHATTU_TOKEN, token, cookieOptions)
     .json({
       success: true,
       user,
@@ -47,6 +49,7 @@ const sendToken = (res, user, code, message) => {
 const emitEvent = (req, event, users, data) => {
   const io = req.app.get("io");
   const usersSocket = useSockets(users);
+
   io.to(usersSocket).emit(event, data);
 };
 
@@ -61,6 +64,7 @@ const uploadFilesToCloudinary = async (files = []) => {
         },
         (error, result) => {
           if (error) return reject(error);
+
           resolve(result);
         }
       );
