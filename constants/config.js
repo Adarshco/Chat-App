@@ -3,13 +3,12 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:4173",
 
-  // Main Vercel domain
+  // Primary domain
   "https://chatfrontendapp.vercel.app",
 
-  // Vercel deployment domains
+  // Other Vercel domains
   "https://chatfrontendapp-git-main-adarshcos-projects.vercel.app",
   "https://chatfrontend-2yhg5hhjb-adarshcos-projects.vercel.app",
-  "https://chatfrontend-kfem3lkra-adarshcos-projects.vercel.app",
 ];
 
 const corsOptions = {
@@ -23,9 +22,7 @@ const corsOptions = {
   },
 
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-
   credentials: true,
-
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
