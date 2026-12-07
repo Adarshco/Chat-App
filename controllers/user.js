@@ -92,11 +92,11 @@ const getMyProfile = TryCatch(async (req, res, next) => {
 // Logout user
 const logout = TryCatch(async (req, res) => {
   return res
-    .status(200)
-    .cookie("CHATTU-TOKEN", "", {
+    .clearCookie(CHATTU_TOKEN, {
       ...cookieOptions,
       maxAge: 0,
     })
+    .status(200)
     .json({
       success: true,
       message: "Logged out successfully",
