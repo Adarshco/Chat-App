@@ -1,7 +1,8 @@
 
+import "dotenv/config";
+
 import express from "express";
 import { connectDB } from "./utils/features.js";
-import dotenv from "dotenv";
 import { errorMiddleware } from "./middlewares/error.js";
 import cookieParser from "cookie-parser";
 import { Server } from "socket.io";
@@ -9,6 +10,7 @@ import { createServer } from "http";
 import { v4 as uuid } from "uuid";
 import cors from "cors";
 import { v2 as cloudinary } from "cloudinary";
+import dns from "dns";
 
 import {
   CHAT_JOINED,
@@ -28,15 +30,13 @@ import { socketAuthenticator } from "./middlewares/auth.js";
 import userRoute from "./routes/user.js";
 import chatRoute from "./routes/chat.js";
 import adminRoute from "./routes/admin.js";
-import dns from "dns";
-
-dotenv.config({ path: "./.env" });
 
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const mongoURI = process.env.MONGO_URI;
 const port = process.env.PORT || 3000;
-const envMode = process.env.NODE_ENV || "PRODUCTION";
+const envMode = process.env.NODE_ENV || "production";
+
 const adminSecretKey =
   process.env.ADMIN_SECRET_KEY || "adsasdsdfsdfsdfd";
 
@@ -54,14 +54,13 @@ cloudinary.config({
 const app = express();
 const server = createServer(app);
 
-// Express CORS
+// CORS - Must be before routes
 app.use(cors(corsOptions));
-app.options("*", cors(corsOptions));
 
 app.use(express.json());
 app.use(cookieParser());
 
-// Socket.IO
+// Socket.IO CORS
 const io = new Server(server, {
   cors: corsOptions,
 });
@@ -77,7 +76,7 @@ app.get("/", (req, res) => {
   res.send("Hello World");
 });
 
-// Socket authentication
+// Socket Authentication
 io.use((socket, next) => {
   cookieParser()(
     socket.request,
@@ -86,7 +85,7 @@ io.use((socket, next) => {
   );
 });
 
-// Socket events
+// Socket Events
 io.on("connection", (socket) => {
   const user = socket.user;
 
@@ -153,14 +152,16 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     userSocketIDs.delete(user._id.toString());
     onlineUsers.delete(user._id.toString());
+
     socket.broadcast.emit(ONLINE_USERS, Array.from(onlineUsers));
   });
 });
 
+// Error Middleware
 app.use(errorMiddleware);
 
 server.listen(port, () => {
-  console.log(`Server is running on port ${port} in ${envMode} Mode`);
+  console.log(`Server running on port ${port} in ${envMode} mode`);
 });
 
 export { envMode, adminSecretKey, userSocketIDs };
