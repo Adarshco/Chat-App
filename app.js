@@ -1,3 +1,4 @@
+
 import express from "express";
 import { connectDB } from "./utils/features.js";
 import dotenv from "dotenv";
@@ -8,6 +9,7 @@ import { createServer } from "http";
 import { v4 as uuid } from "uuid";
 import cors from "cors";
 import { v2 as cloudinary } from "cloudinary";
+
 import {
   CHAT_JOINED,
   CHAT_LEAVED,
@@ -17,6 +19,7 @@ import {
   START_TYPING,
   STOP_TYPING,
 } from "./constants/events.js";
+
 import { useSockets } from "./lib/helper.js";
 import { Message } from "./models/message.js";
 import { corsOptions } from "./constants/config.js";
@@ -27,22 +30,21 @@ import chatRoute from "./routes/chat.js";
 import adminRoute from "./routes/admin.js";
 import dns from "dns";
 
+dotenv.config({ path: "./.env" });
+
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
-
-
-
-dotenv.config({
-  path: "./.env",
-});
 
 const mongoURI = process.env.MONGO_URI;
 const port = process.env.PORT || 3000;
 const envMode = process.env.NODE_ENV || "PRODUCTION";
-const adminSecretKey = process.env.ADMIN_SECRET_KEY || "adsasdsdfsdfsdfd";
+const adminSecretKey =
+  process.env.ADMIN_SECRET_KEY || "adsasdsdfsdfsdfd";
+
 const userSocketIDs = new Map();
 const onlineUsers = new Set();
 
 connectDB(mongoURI);
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -51,17 +53,22 @@ cloudinary.config({
 
 const app = express();
 const server = createServer(app);
+
+// Express CORS
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
+
+app.use(express.json());
+app.use(cookieParser());
+
+// Socket.IO
 const io = new Server(server, {
   cors: corsOptions,
 });
 
 app.set("io", io);
 
-// Using Middlewares Here
-app.use(express.json());
-app.use(cookieParser());
-app.use(cors(corsOptions));
-
+// API Routes
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/chat", chatRoute);
 app.use("/api/v1/admin", adminRoute);
@@ -70,6 +77,7 @@ app.get("/", (req, res) => {
   res.send("Hello World");
 });
 
+// Socket authentication
 io.use((socket, next) => {
   cookieParser()(
     socket.request,
@@ -78,8 +86,10 @@ io.use((socket, next) => {
   );
 });
 
+// Socket events
 io.on("connection", (socket) => {
   const user = socket.user;
+
   userSocketIDs.set(user._id.toString(), socket.id);
 
   socket.on(NEW_MESSAGE, async ({ chatId, members, message }) => {
@@ -101,16 +111,18 @@ io.on("connection", (socket) => {
     };
 
     const membersSocket = useSockets(members);
+
     io.to(membersSocket).emit(NEW_MESSAGE, {
       chatId,
       message: messageForRealTime,
     });
+
     io.to(membersSocket).emit(NEW_MESSAGE_ALERT, { chatId });
 
     try {
       await Message.create(messageForDB);
     } catch (error) {
-      throw new Error(error);
+      console.error("Message save error:", error);
     }
   });
 
