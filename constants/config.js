@@ -1,10 +1,15 @@
+
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:4173",
+
+  // Main Vercel domain
   "https://chatfrontendapp.vercel.app",
-  "https://chatfrontend-git-main-adarshcos-projects.vercel.app",
-  "https://chatfrontend-kfem3lkra-adarshcos-projects.vercel.app",
+
+  // Vercel deployment domains
+  "https://chatfrontendapp-git-main-adarshcos-projects.vercel.app",
   "https://chatfrontend-2yhg5hhjb-adarshcos-projects.vercel.app",
+  "https://chatfrontend-kfem3lkra-adarshcos-projects.vercel.app",
 ];
 
 const corsOptions = {
@@ -12,12 +17,15 @@ const corsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      console.log("Blocked origin:", origin);
+      console.log("Blocked CORS origin:", origin);
       callback(new Error("Not allowed by CORS"));
     }
   },
+
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
   credentials: true,
+
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
