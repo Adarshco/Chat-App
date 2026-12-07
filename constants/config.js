@@ -3,7 +3,7 @@ const corsOptions = {
   origin: [
     "http://localhost:5173",
     "http://localhost:4173",
-    "https://chatfrontend-iy48ptnf9-adarshcos-projects.vercel.app",
+    "https://chatfrontend-kfem3lkra-adarshcos-projects.vercel.app",
     process.env.CLIENT_URL,
   ].filter(Boolean),
 
