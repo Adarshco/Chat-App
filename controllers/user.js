@@ -7,6 +7,7 @@ import { TryCatch } from "../middlewares/error.js";
 import { Chat } from "../models/chat.js";
 import { Request } from "../models/request.js";
 import { User } from "../models/user.js";
+import { CHATTU_TOKEN } from "../constants/config.js";
 
 import {
   cookieOptions,
@@ -92,7 +93,7 @@ const getMyProfile = TryCatch(async (req, res, next) => {
 const logout = TryCatch(async (req, res) => {
   return res
     .status(200)
-    .cookie("chattu-token", "", {
+    .cookie("CHATTU-TOKEN", "", {
       ...cookieOptions,
       maxAge: 0,
     })
